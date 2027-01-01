@@ -1,12 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Live Cloud Run URL — the canonical target for E2E tests.
- * Override with PLAYWRIGHT_BASE_URL env var if needed (e.g. staging or local).
- */
-const LIVE_URL = 'https://democrasee-142760811225.us-central1.run.app';
-const baseURL = process.env.PLAYWRIGHT_BASE_URL || LIVE_URL;
-const isLive = baseURL === LIVE_URL;
+// Browser tests intentionally target only the local app. External dependencies
+// are replaced by synthetic fixtures; production credentials are unnecessary.
+const baseURL = 'http://localhost:8080';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -18,22 +14,16 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
-    // Give live network a bit more headroom
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
   },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
-  // Only spin up a local server when NOT targeting the live URL
-  ...(!isLive && {
-    webServer: {
-      command: 'npm start',
-      url: baseURL,
-      reuseExistingServer: !process.env.CI,
-    },
-  }),
+  webServer: {
+    command: 'npm start',
+    url: baseURL,
+    env: { GEMINI_API_KEY: '', TRANSLATION_API_KEY: '' },
+    reuseExistingServer: false,
+  },
 });

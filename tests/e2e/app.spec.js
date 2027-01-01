@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './local-fixture.js';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('DemocraSee App Flows', () => {
@@ -59,8 +59,7 @@ test.describe('DemocraSee App Flows', () => {
     await page.click('#send-btn');
     
     // Wait for response
-    const aiMessage = page.locator('.message.ai');
-    await expect(aiMessage).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.message.ai').filter({ hasText: 'Synthetic election guidance for testing.' })).toBeVisible({ timeout: 15000 });
   });
 
   test('Accessibility check', async ({ page }) => {
