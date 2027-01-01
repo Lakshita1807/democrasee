@@ -6,7 +6,9 @@
   <img alt="Google Gemini" src="https://img.shields.io/badge/Google-Gemini-4285F4?logo=google&logoColor=white">
   <img alt="Cloud Run" src="https://img.shields.io/badge/Google%20Cloud-Run-4285F4?logo=googlecloud&logoColor=white">
 </p>
-<p align="center"><a href="https://democrasee-142760811225.us-central1.run.app">Live demo</a> · <a href="#getting-started">Getting started</a> · <a href="#features">Features</a></p>
+<p align="center"><a href="https://lakshita1807.github.io/democrasee/">Project documentation</a> · <a href="#getting-started">Run locally</a> · <a href="#features">Features</a></p>
+
+> **Demo status:** the previous Cloud Run deployment is currently unavailable. The project documentation remains online; follow the local setup below to run the application.
 
 ---
 
@@ -53,7 +55,7 @@ npm start
 
 For Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Set `GEMINI_API_KEY` in the server's local `.env` file, then open [http://localhost:8080](http://localhost:8080). Never put a secret key in a public JavaScript file or commit it to Git.
+Set `GEMINI_API_KEY` in the server's local `.env` file, then open `http://localhost:8080`. Never put a secret key in a public JavaScript file or commit it to Git.
 
 ## Project structure
 
