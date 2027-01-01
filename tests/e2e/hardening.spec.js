@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './local-fixture.js';
 
 test.describe('DemocraSee Hardening E2E', () => {
     test.beforeEach(async ({ page }) => {

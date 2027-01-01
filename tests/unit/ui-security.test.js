@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { appendMessage, sanitizeInput } from '../../public/chatbot.js';
+import { appendMessage, sanitizeInput, sendMessage } from '../../public/chatbot.js';
 import { initQuiz } from '../../public/quiz.js';
 import { renderAadhaarStep, renderPreFilledForm } from '../../public/voterid.js';
 
@@ -18,6 +18,11 @@ describe('Safe browser rendering', () => {
     const messages = [...document.querySelectorAll('.message')];
     expect(messages.map(m => m.textContent)).toEqual([text, text]);
     expect(document.querySelector('img')).toBeNull();
+  });
+  it('blocks a filled honeypot before rendering or fetching', async () => {
+    document.body.innerHTML = '<div id="chat-messages"></div><input id="chat-honeypot" value="bot">';
+    await sendMessage('Synthetic message');
+    expect(document.querySelector('.message.user')).toBeNull();
   });
   it('supports quiz interaction without inline event attributes', async () => {
     vi.useFakeTimers();

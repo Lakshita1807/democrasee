@@ -180,6 +180,7 @@ export function appendMessage(role, text) {
  * @param {string} text 
  */
 export async function sendMessage(text) {
+    if (document.getElementById('chat-honeypot')?.value) return;
     const cleanText = sanitizeInput(text);
     if (!cleanText) return;
     
