@@ -38,6 +38,18 @@ test.describe('DemocraSee Hardening E2E', () => {
         expect(scriptSrc).not.toContain("'unsafe-inline'");
     });
 
+    test('renders chatbot markup as plain text', async ({ page }) => {
+        const result = await page.evaluate(async () => {
+            const { appendMessage } = await import('/chatbot.js');
+            const payload = '<img src=x onerror="window.unsafeChatMarkup=true">';
+            appendMessage('ai', payload);
+            const message = document.querySelector('#chat-messages .message:last-child');
+            return { text: message.textContent, markup: Boolean(message.querySelector('img')) };
+        });
+        expect(result.text).toContain('<img');
+        expect(result.markup).toBe(false);
+    });
+
     test('should block bot submission via honeypot', async ({ page }) => {
         const initialCount = await page.locator('.message.user').count();
         await page.locator('#chat-honeypot').fill('I am a bot', { force: true });

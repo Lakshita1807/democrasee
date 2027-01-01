@@ -16,7 +16,6 @@
     
     <!-- External Dependencies -->
     <script src="https://unpkg.com/lucide@latest" nonce="{{CSP_NONCE}}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js" nonce="{{CSP_NONCE}}"></script>
     
     <!-- Google Analytics 4 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMOCRASEE" nonce="{{CSP_NONCE}}"></script>
@@ -630,7 +629,7 @@
             if (honeypot) return; // Bot detected
             if (chatThrottled || !text) return;
             if (AppState.questionsAsked >= CONFIG.CHAT_LIMIT) {
-                appendMessage('ai', '<div class="error-state">Daily limit reached. Your progress is saved locally!</div>');
+                appendMessage('ai', 'Daily limit reached. Your progress is saved locally!');
                 return;
             }
 
@@ -661,14 +660,13 @@
                 const responseText = data.candidates && data.candidates[0] && data.candidates[0].content 
                                     ? data.candidates[0].content.parts[0].text 
                                     : "I'm sorry, I couldn't process that.";
-                const sanitized = DOMPurify.sanitize(responseText);
-                appendMessage('ai', sanitized);
+                appendMessage('ai', responseText);
                 
                 AppState.questionsAsked++;
                 AppState.save();
             } catch (err) {
                 indicator.classList.add('hidden');
-                appendMessage('ai', '<div class="error-state">Service is currently unavailable. Please try again later.</div>');
+                appendMessage('ai', 'Service is currently unavailable. Please try again later.');
             }
         }
 
@@ -676,7 +674,7 @@
             const container = document.getElementById('chat-messages');
             const div = document.createElement('div');
             div.className = `message ${role}`;
-            div.innerHTML = html;
+            div.textContent = String(html);
             container.appendChild(div);
             container.scrollTop = container.scrollHeight;
         }
@@ -763,7 +761,7 @@
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('#onboarding-lang-toggle .lang-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
-                    // Language switching logic can be added here
+                    void window.setLanguage(btn.dataset.lang);
                 });
             });
 

@@ -44,12 +44,13 @@ export async function initParties() {
                     <p>${party.focus}</p>
                 </div>
                 <div class="party-footer">
-                    <button class="btn-text" onclick="showAIPartyInsight('${party.name}')">
+                    <button class="btn-text">
                         Ask AI about this party <i data-lucide="bot"></i>
                     </button>
                 </div>
             </div>
         `;
+        card.querySelector('.party-footer button')?.addEventListener('click', () => showAIPartyInsight(party.name));
         container.appendChild(card);
     });
     if (window.lucide) lucide.createIcons();

@@ -55,7 +55,7 @@ npm start
 
 For Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Set `GEMINI_API_KEY` in the server's local `.env` file, then open `http://localhost:8080`. Never put a secret key in a public JavaScript file or commit it to Git.
+Set `GEMINI_API_KEY` in the server's local `.env` file. Optionally set a separate `TRANSLATION_API_KEY` and a Gemini model supported by your project (`GEMINI_MODEL`), then open `http://localhost:8080`. Never put a secret key in a public JavaScript file or commit it to Git.
 
 ## Project structure
 
@@ -85,9 +85,9 @@ The Playwright suite uses a local server and synthetic external-service response
 
 ## Deployment & security notes
 
-The application can run on Google Cloud Run. Configure the server API key through a runtime secret (e.g. Google Secret Manager); do not embed it in the Docker image or supply it to browser code. Before deploying, restrict browser Firebase keys appropriately, verify Firebase access rules, and review dependency alerts. The project's local environment and key files should stay outside Git and the cloud/container build contexts.
+The application can run on Google Cloud Run. Configure the server API key through a runtime secret (e.g. Google Secret Manager); do not embed it in the Docker image or supply it to browser code. The server limits request size and frequency, validates input, sets security headers and renders chat text without HTML. The Docker build excludes environment files, installs locked production dependencies and runs as a non-root user. Before deploying, restrict browser Firebase keys appropriately, verify Firebase access rules, and review dependency alerts. Choose a currently supported Gemini model and configure runtime secrets in your own Google Cloud project.
 
-The voter ID module is only a mock flow; do not enter real Aadhaar numbers, identity details, mobile numbers, passwords or other private data anywhere in the demonstration. Requests to Google AI/translation services are not an official election service.
+The mock voter ID flow accepts only the fictional number `000000000000`; it does not verify identity or submit a government application. Do not enter passwords, private identity details or voter ID numbers in the AI assistant. Requests to Google AI/translation services are not an official election service.
 
 ## Limitations
 

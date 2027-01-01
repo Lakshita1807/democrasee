@@ -50,8 +50,9 @@ function showQuizStart() {
         <span><i data-lucide="clock"></i> 30 sec each</span>
         <span><i data-lucide="award"></i> Win badges</span>
       </div>
-      <button class="btn-primary" onclick="startQuiz()">Start Quiz <i data-lucide="arrow-right"></i></button>
+      <button class="btn-primary" data-action="start-quiz">Start Quiz <i data-lucide="arrow-right"></i></button>
     </div>`;
+  container.querySelector('[data-action="start-quiz"]')?.addEventListener('click', startQuiz);
   if (window.lucide) lucide.createIcons();
 }
 
@@ -80,10 +81,11 @@ function showQuestion() {
       <h3>${q.question}</h3>
       <div class="quiz-options">
         ${q.options.map((o,i) => 
-          `<button class="quiz-opt" onclick="selectAnswer(${i})">${o}</button>`
+          `<button class="quiz-opt" data-option="${i}">${o}</button>`
         ).join('')}
       </div>
     </div>`;
+  container.querySelectorAll('[data-option]').forEach(btn => btn.addEventListener('click', () => selectAnswer(Number(btn.dataset.option))));
   if (window.lucide) lucide.createIcons();
   startTimer();
 }
@@ -167,10 +169,12 @@ function showResults() {
           score >= 6 ? 'Great job! You have solid election knowledge!' :
           'Good effort! Keep exploring DemocraSee to learn more!'}</p>
       <div class="result-actions" style="display:flex; gap:12px; justify-content:center;">
-        <button class="btn-primary" onclick="startQuiz()">Retry Quiz <i data-lucide="refresh-cw"></i></button>
-        <button class="btn-secondary" onclick="shareScore(${score})">Share Score <i data-lucide="share-2"></i></button>
+        <button class="btn-primary" data-action="start-quiz">Retry Quiz <i data-lucide="refresh-cw"></i></button>
+        <button class="btn-secondary" data-action="share-score">Share Score <i data-lucide="share-2"></i></button>
       </div>
     </div>`;
+  container.querySelector('[data-action="start-quiz"]')?.addEventListener('click', startQuiz);
+  container.querySelector('[data-action="share-score"]')?.addEventListener('click', () => shareScore(score));
   if (window.lucide) lucide.createIcons();
 }
 

@@ -1,7 +1,9 @@
-FROM node:18-slim
+FROM node:22-slim
 WORKDIR /app
+ENV NODE_ENV=production
 COPY package*.json ./
-RUN npm install
-COPY . .
+RUN npm ci --omit=dev
+COPY --chown=node:node . .
+USER node
 EXPOSE 8080
 CMD ["node", "server.cjs"]

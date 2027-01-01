@@ -4,15 +4,18 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-app.set('trust proxy', 1);
+// Only trust the configured number of reverse-proxy hops. Cloud Run uses one.
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? (process.env.K_SERVICE ? 1 : 0));
+if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error('Invalid TRUST_PROXY_HOPS');
+app.set('trust proxy', proxyHops);
 
 // 1. Body Parsing
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
 
 // 2. Nonce & Security
 app.use((req, res, next) => {
@@ -29,7 +32,7 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: [
         "'self'", 
-        "'unsafe-inline'", 
+        (req, res) => "'nonce-" + res.locals.cspNonce + "'",
         "https://www.gstatic.com", 
         "https://unpkg.com",
         "https://www.googletagmanager.com",
@@ -37,13 +40,16 @@ app.use(helmet({
         "https://translate.google.com",
         "https://translate.googleapis.com"
       ],
+      scriptSrcAttr: ["'none'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       connectSrc: [
         "'self'", 
         "https://*.firebaseio.com", 
         "https://identitytoolkit.googleapis.com",
-        "https://generativelanguage.googleapis.com",
+        "https://securetoken.googleapis.com",
+        "https://firestore.googleapis.com",
+        "https://firebaseinstallations.googleapis.com",
         "https://www.google-analytics.com",
         "https://translate.googleapis.com"
       ],
@@ -66,9 +72,10 @@ app.use(helmet({
 // 3. API Routes
 const aiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
   handler: (req, res) => res.status(429).json({ error: 'Too many requests.' }),
-  skip: (req) => req.ip === '::1' || req.ip === '127.0.0.1',
 });
 
 app.get('/api/live-updates', (req, res) => {
@@ -82,48 +89,73 @@ app.get('/api/live-updates', (req, res) => {
   req.on('close', () => clearInterval(interval));
 });
 
+const translationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => res.status(429).json({ error: 'Too many translation requests.' }),
+});
+
+const supportedLanguages = new Set(['en', 'hi', 'ta', 'bn', 'as', 'gu', 'kn', 'mai', 'ml', 'mr', 'ne', 'or', 'pa', 'te', 'ur']);
+
 app.post('/chat-endpoint', aiLimiter, async (req, res) => {
-  const { prompt } = req.body;
-  const API_KEY = process.env.GEMINI_API_KEY;
-  if (!API_KEY) return res.status(500).json({ error: "API Key missing" });
-  const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+  const { prompt } = req.body || {};
+  if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 2000) {
+    return res.status(400).json({ error: 'Prompt must contain 1–2000 characters.' });
+  }
+
+  const key = process.env.GEMINI_API_KEY;
+  if (!key || key === 'your_gemini_api_key_here') {
+    return res.status(503).json({ error: 'AI service is not configured.' });
+  }
+  const model = encodeURIComponent(process.env.GEMINI_MODEL || 'gemini-1.5-flash');
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent';
   try {
-    const response = await fetch(URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { maxOutputTokens: 1000, temperature: 0.7 }
-      })
+      }),
+      signal: AbortSignal.timeout(15000)
     });
+    if (!response.ok) return res.status(502).json({ error: 'AI service unavailable.' });
     const data = await response.json();
     res.json(data);
-  } catch (error) {
-    res.status(500).json({ error: "Internal Server Error" });
+  } catch {
+    res.status(502).json({ error: 'AI service unavailable.' });
   }
 });
 
-app.post('/api/translate', async (req, res) => {
-  const { text, target } = req.body;
-  const API_KEY = process.env.GEMINI_API_KEY;
-  const URL = `https://translation.googleapis.com/language/translate/v2?key=${API_KEY}`;
-  
+app.post('/api/translate', translationLimiter, async (req, res) => {
+  const { text, target } = req.body || {};
+  const values = Array.isArray(text) ? text : [text];
+  const language = target === 'ma' ? 'mai' : target;
+  if (!supportedLanguages.has(language) || values.length < 1 || values.length > 50 ||
+      values.some(value => typeof value !== 'string' || !value.trim() || value.length > 1000) ||
+      values.reduce((total, value) => total + value.length, 0) > 6000) {
+    return res.status(400).json({ error: 'Invalid translation text or target language.' });
+  }
+  const key = process.env.TRANSLATION_API_KEY || process.env.GEMINI_API_KEY;
+  if (!key || key === 'your_gemini_api_key_here') {
+    return res.status(503).json({ error: 'Translation service is not configured.' });
+  }
+
+  const url = new URL('https://translation.googleapis.com/language/translate/v2');
+  url.searchParams.set('key', key);
   try {
-    const response = await fetch(URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: text, target })
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q: text, target: language, format: 'text' }),
+      signal: AbortSignal.timeout(15000),
     });
-    
-    const data = await response.json();
-    if (data.error) {
-        console.error("Translation API Error:", data.error);
-        return res.status(data.error.code || 500).json({ error: data.error.message });
-    }
-    res.json(data);
-  } catch (error) {
-    console.error("Internal Translation Error:", error);
-    res.status(500).json({ error: "Internal Server Error during translation" });
+    if (!response.ok) return res.status(502).json({ error: 'Translation service unavailable.' });
+    res.json(await response.json());
+  } catch {
+    res.status(502).json({ error: 'Translation service unavailable.' });
   }
 });
 
@@ -153,4 +185,13 @@ app.use(express.static(path.join(__dirname, 'public')));
 // 7. Catch-all
 app.get('*', serveIndex);
 
-app.listen(PORT, () => console.log(`Server on ${PORT}`));
+// Keep request parser failures generic and suitable for API clients.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large.' });
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON.' });
+  return res.status(500).json({ error: 'Internal server error.' });
+});
+
+if (require.main === module) app.listen(PORT, () => console.log('Server on ' + PORT));
+module.exports = app;
