@@ -72,13 +72,16 @@ democrasee/
 
 ## Testing locally
 
+Stop any running application server first. The browser tests launch their own local server on port 8080.
+
 ```bash
+npm ci
 npm run test:unit
 npx playwright install chromium
-PLAYWRIGHT_BASE_URL=http://localhost:8080 npm run test:e2e
+npm run test:e2e
 ```
 
-PowerShell: set `$env:PLAYWRIGHT_BASE_URL = 'http://localhost:8080'` before running the E2E command. Without that variable, Playwright also defaults to the local app. AI responses require a working key.
+The Playwright suite uses a local server and synthetic external-service responses; it never targets the hosted deployment and needs no Google credentials. Security regression assertions remain active and may reveal missing protections until runtime fixes are reviewed.
 
 ## Deployment & security notes
 
