@@ -1,28 +1,93 @@
-# DemocraSee ☑️
-> Your Smart Election Guide for Every Indian Citizen
+<h1 align="center">DemocraSee</h1>
+<p align="center"><strong>A smarter way to understand India's elections.</strong></p>
+<p align="center">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="Google Gemini" src="https://img.shields.io/badge/Google-Gemini-4285F4?logo=google&logoColor=white">
+  <img alt="Cloud Run" src="https://img.shields.io/badge/Google%20Cloud-Run-4285F4?logo=googlecloud&logoColor=white">
+</p>
+<p align="center"><a href="https://democrasee-142760811225.us-central1.run.app">Live demo</a> · <a href="#getting-started">Getting started</a> · <a href="#features">Features</a></p>
 
-Built for Google Developer Prompt War 2025
+---
+
+## Overview
+
+DemocraSee is a multilingual civic-education prototype built for Google Developer Prompt War 2025. It brings election information, interactive learning and AI-assisted explanations into a single web app to help users navigate the Indian electoral process.
 
 ## Features
-- 🤖 AI Chat (Google Gemini)
-- 📅 Interactive Election Timeline  
-- 🃏 25 Flashcards with spaced repetition
-- 📊 Google Charts data visualizations
-- ✅ Voter Eligibility Checker
-- 🌍 4 languages (EN/Hindi/Tamil/Bengali)
-- 🎓 10-question timed quiz with badges
 
-## Google Services
-- Google Gemini API (AI responses)
-- Google Charts (data visualizations)
-- Google Cloud Run (hosting)
+| Module | What you can explore |
+| --- | --- |
+| AI ElectionGuide | Ask election-related questions using Google Gemini |
+| Election timeline | Understand key stages of the electoral process |
+| Eligibility checker | Explore basic voter eligibility criteria |
+| Flashcards & quiz | Learn with interactive flashcards and a timed quiz |
+| Civic resources | Mock voter ID guidance, helplines, parties and sample news |
+| Multilingual UI | English, Hindi, Tamil and Bengali; additional languages use translation |
+| Progress tracking | View quiz and flashcard progress |
 
-## Setup
-1. Clone repo
-2. Add Gemini API key in `public/app.js`
-3. `npm install`
-4. `node server.js`
-5. Open `localhost:8080`
+## Technology
 
-## Deploy
-`gcloud run deploy democrasee --source . --region us-central1 --allow-unauthenticated`
+- **Frontend:** HTML, CSS, modular JavaScript, Lucide icons and Google Charts
+- **Backend:** Node.js, Express, Helmet and rate limiting
+- **Services:** Google Gemini, Cloud Translation, Firebase and Google Cloud Run
+- **Testing:** Vitest and Playwright; Docker for containerization
+
+```text
+Browser UI ──► Express API ──► Google APIs
+       │
+       └────► Firebase / browser storage (learning progress)
+```
+
+## Getting started
+
+Prerequisites: Node.js 22+ and npm. The optional AI and dynamic translation features also require a restricted Google API key and the corresponding APIs enabled.
+
+```bash
+git clone https://github.com/Lakshita1807/democrasee.git
+cd democrasee
+npm ci
+cp .env.example .env
+npm start
+```
+
+For Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+
+Set `GEMINI_API_KEY` in the server's local `.env` file, then open [http://localhost:8080](http://localhost:8080). Never put a secret key in a public JavaScript file or commit it to Git.
+
+## Project structure
+
+```text
+democrasee/
+├── public/          # Browser UI, data and interactive modules
+├── server.cjs       # Express server and API routes
+├── tests/
+│   ├── unit/        # Vitest tests
+│   └── e2e/         # Playwright browser tests
+├── Dockerfile
+└── .env.example    # Environment variable template
+```
+
+## Testing locally
+
+```bash
+npm run test:unit
+npx playwright install chromium
+PLAYWRIGHT_BASE_URL=http://localhost:8080 npm run test:e2e
+```
+
+PowerShell: set `$env:PLAYWRIGHT_BASE_URL = 'http://localhost:8080'` before running the E2E command. Without that variable, Playwright targets the live app. AI responses require a working key.
+
+## Deployment & security notes
+
+The application can run on Google Cloud Run. Configure the server API key through a runtime secret (e.g. Google Secret Manager); do not embed it in the Docker image or supply it to browser code. Before deploying, restrict browser Firebase keys appropriately, verify Firebase access rules, and review dependency alerts. The project's local environment and key files should stay outside Git and the cloud/container build contexts.
+
+The voter ID module is only a mock flow; do not enter real Aadhaar numbers, identity details, mobile numbers, passwords or other private data anywhere in the demonstration. Requests to Google AI/translation services are not an official election service.
+
+## Limitations
+
+This is a civic-learning prototype, not an official government service. Eligibility guidance and AI responses may be inaccurate or out of date; verify important information with the [Election Commission of India](https://www.eci.gov.in/). The sample news content is not a live feed. The repository does not claim production-grade security or uptime.
+
+---
+
+**Built by Lakshita Jain** · [GitHub](https://github.com/Lakshita1807)
