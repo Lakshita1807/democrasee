@@ -405,8 +405,14 @@ function updateBadges(region, role) {
     const regionBadge = document.getElementById('region-badge');
     const roleBadge = document.getElementById('role-badge');
     
-    if (regionBadge) regionBadge.innerHTML = `<i data-lucide="map-pin"></i> ${region}`;
-    if (roleBadge) roleBadge.innerHTML = `<i data-lucide="user"></i> ${role}`;
+    if (regionBadge) {
+        regionBadge.innerHTML = '<i data-lucide="map-pin"></i>';
+        regionBadge.append(document.createTextNode(' ' + region));
+    }
+    if (roleBadge) {
+        roleBadge.innerHTML = '<i data-lucide="user"></i>';
+        roleBadge.append(document.createTextNode(' ' + role));
+    }
     
     if (window.lucide) lucide.createIcons();
 }
@@ -442,9 +448,10 @@ function initTab(tab) {
                 <div class="error-boundary">
                     <h3>Oops! Something went wrong</h3>
                     <p>We couldn't load this section. Please try refreshing the page.</p>
-                    <button class="btn-primary" onclick="location.reload()">Refresh Page</button>
+                    <button class="btn-primary" id="refresh-section">Refresh Page</button>
                 </div>
             `;
+            container.querySelector('#refresh-section')?.addEventListener('click', () => location.reload());
         }
     }
 }

@@ -14,10 +14,7 @@ const REQUEST_COOLDOWN = 2000; // 2 seconds
 export function sanitizeInput(text) {
     if (!text) return '';
     // Limit to 500 characters
-    const truncated = text.substring(0, 500);
-    const div = document.createElement('div');
-    div.textContent = truncated;
-    return div.innerHTML.trim();
+    return String(text).substring(0, 500).trim();
 }
 
 /**
@@ -173,7 +170,7 @@ export function appendMessage(role, text) {
     if (!container) return;
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${role}`;
-    msgDiv.innerHTML = text; 
+    msgDiv.textContent = String(text);
     container.appendChild(msgDiv);
     container.scrollTop = container.scrollHeight;
 }
@@ -206,9 +203,9 @@ export async function sendMessage(text) {
     } catch (error) {
         if (indicator) indicator.classList.add('hidden');
         if (error.message === 'WAIT_COOLDOWN') {
-            appendMessage('ai', "Please wait a moment before asking another question... <i data-lucide='clock'></i>");
+            appendMessage('ai', "Please wait a moment before asking another question…");
         } else {
-            appendMessage('ai', "Sorry, I couldn't connect. Please try again! <i data-lucide='refresh-cw'></i>");
+            appendMessage('ai', "Sorry, I couldn't connect. Please try again!");
         }
         if (window.lucide) lucide.createIcons();
     }
@@ -250,7 +247,7 @@ export function generateChips(responseText) {
 export function initChat() {
     const container = document.getElementById('chat-messages');
     if (!container || container.children.length > 0) return;
-    const welcome = `Namaste! <i data-lucide="hand"></i> I'm your ElectionGuide. How can I help you today?`;
+    const welcome = `Namaste! I'm your ElectionGuide. How can I help you today?`;
     appendMessage('ai', welcome);
     generateChips(welcome);
     if (window.lucide) lucide.createIcons();

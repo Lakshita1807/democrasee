@@ -1,11 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Live Cloud Run URL — the canonical target for E2E tests.
- * Override with PLAYWRIGHT_BASE_URL env var if needed (e.g. staging or local).
+ * Test the local server by default. Set PLAYWRIGHT_BASE_URL explicitly to test an authorized deployment.
  */
 const LIVE_URL = 'https://democrasee-142760811225.us-central1.run.app';
-const baseURL = process.env.PLAYWRIGHT_BASE_URL || LIVE_URL;
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:8080';
 const isLive = baseURL === LIVE_URL;
 
 export default defineConfig({

@@ -20,18 +20,20 @@ export function renderAadhaarStep() {
         <div class="voter-card animated-card">
             <div class="step-badge">Step 1 of 3</div>
             <div class="voter-icon" aria-hidden="true"><i data-lucide="fingerprint" style="width:48px;height:48px"></i></div>
-            <h3>Verify Your Identity</h3>
-            <p>Enter your 12-digit Aadhaar number to pre-fill your Voter ID application.</p>
+            <h3>Try the mock identity check</h3>
+            <p>Use only the fictional demo number 000000000000. Never enter a real Aadhaar number.</p>
             
             <div class="aadhaar-input-wrapper">
-                <input type="text" id="aadhaar-input" maxlength="12" placeholder="0000 0000 0000" oninput="formatAadhaar(this)">
-                <div id="aadhaar-error" class="error-text hidden">Please enter a valid 12-digit number</div>
+                <input type="text" id="aadhaar-input" maxlength="12" placeholder="000000000000" inputmode="numeric" autocomplete="off">
+                <div id="aadhaar-error" class="error-text hidden">Enter the fictional demo number 000000000000</div>
             </div>
 
-            <button class="btn-primary" onclick="verifyAadhaar()">Verify & Continue <i data-lucide="arrow-right"></i></button>
-            <p class="privacy-note"><i data-lucide="lock"></i> Your data is processed securely and not stored.</p>
+            <button class="btn-primary" id="demo-verify">Continue demo <i data-lucide="arrow-right"></i></button>
+            <p class="privacy-note"><i data-lucide="lock"></i> Educational simulation only. No real verification or official application.</p>
         </div>
     `;
+    container.querySelector('#aadhaar-input')?.addEventListener('input', e => formatAadhaar(e.target));
+    container.querySelector('#demo-verify')?.addEventListener('click', verifyAadhaar);
     if (window.lucide) lucide.createIcons();
 }
 
@@ -50,7 +52,7 @@ export function verifyAadhaar() {
     const input = document.getElementById('aadhaar-input');
     const error = document.getElementById('aadhaar-error');
     
-    if (!input || input.value.length !== 12) {
+    if (!input || input.value !== '000000000000') {
         if (error) error.classList.remove('hidden');
         return;
     }
@@ -63,8 +65,8 @@ export function verifyAadhaar() {
                 <div class="scan-line"></div>
                 <div class="biometric-icon" aria-hidden="true"><i data-lucide="user-check" style="width:48px;height:48px"></i></div>
             </div>
-            <h3>Verifying Aadhaar...</h3>
-            <p>Connecting to secure identity servers</p>
+            <h3>Simulating identity check…</h3>
+            <p>No identity servers are contacted.</p>
             <div class="progress-bar-bg small">
                 <div id="verify-progress" class="progress-bar-fill" style="width: 0%"></div>
             </div>
@@ -95,11 +97,11 @@ export function renderPreFilledForm() {
     container.innerHTML = `
         <div class="voter-card form-card">
             <div class="step-badge">Step 2 of 3</div>
-            <div class="success-check"><i data-lucide="check"></i> Aadhaar Verified</div>
+            <div class="success-check"><i data-lucide="check"></i> Demo identity check complete</div>
             <h3>Voter Registration (Form 6)</h3>
-            <p>We've pre-filled this form using your Aadhaar details.</p>
+            <p>This form contains fictional sample details and is not sent to the government.</p>
 
-            <form id="voter-reg-form" class="voter-form" onsubmit="submitVoterForm(event)">
+            <form id="voter-reg-form" class="voter-form">
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Full Name</label>
@@ -115,25 +117,27 @@ export function renderPreFilledForm() {
                     </div>
                     <div class="form-group">
                         <label>State/UT</label>
-                        <input type="text" value="${userRegion}" readonly>
+                        <input type="text" id="demo-region" readonly>
                     </div>
                     <div class="form-group full-width">
                         <label>Current Address</label>
-                        <textarea readonly>Flat 402, Sunshine Apartments, Sector 12, ${userRegion}</textarea>
+                        <textarea readonly>Sample address only</textarea>
                     </div>
                     <div class="form-group">
                         <label>Mobile Number</label>
-                        <input type="tel" placeholder="Enter mobile number" required>
+                        <input type="tel" placeholder="Fictional number only" readonly>
                     </div>
                     <div class="form-group">
                         <label>Email ID (Optional)</label>
-                        <input type="email" placeholder="Enter email">
+                        <input type="email" placeholder="Fictional email only" readonly>
                     </div>
                 </div>
-                <button type="submit" class="btn-accent">Submit Application <i data-lucide="send"></i></button>
+                <button type="submit" class="btn-accent">Complete demo <i data-lucide="send"></i></button>
             </form>
         </div>
     `;
+    container.querySelector('#demo-region').value = userRegion;
+    container.querySelector('#voter-reg-form')?.addEventListener('submit', submitVoterForm);
     if (window.lucide) lucide.createIcons();
 }
 
@@ -151,13 +155,13 @@ export function submitVoterForm(e) {
         <div class="voter-card success-card" aria-live="assertive">
             <div class="confetti" aria-hidden="true"><i data-lucide="party-popper" style="width:48px;height:48px;color:#F59E0B"></i></div>
             <div class="result-icon" aria-hidden="true"><i data-lucide="file-check" style="width:48px;height:48px;color:#22C55E"></i></div>
-            <h3>Application Submitted!</h3>
-            <p>Your Voter ID registration has been initiated successfully.</p>
+            <h3>Demo complete!</h3>
+            <p>No official application was submitted.</p>
             
             <div class="ref-box">
-                <span>Reference Number:</span>
+                <span>Demo Reference Number:</span>
                 <strong id="ref-id">${refId}</strong>
-                <button class="btn-text" onclick="copyRef()">Copy <i data-lucide="copy"></i></button>
+                <button class="btn-text" id="copy-demo-ref">Copy <i data-lucide="copy"></i></button>
             </div>
 
             <div class="next-steps">
@@ -169,9 +173,11 @@ export function submitVoterForm(e) {
                 </ul>
             </div>
 
-            <button class="btn-primary" onclick="renderAadhaarStep()">New Application <i data-lucide="refresh-cw"></i></button>
+            <button class="btn-primary" id="restart-demo">Restart demo <i data-lucide="refresh-cw"></i></button>
         </div>
     `;
+    container.querySelector('#copy-demo-ref')?.addEventListener('click', copyRef);
+    container.querySelector('#restart-demo')?.addEventListener('click', renderAadhaarStep);
     if (window.lucide) lucide.createIcons();
 }
 

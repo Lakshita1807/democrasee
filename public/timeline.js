@@ -33,7 +33,7 @@ export async function renderTimeline() {
     card.innerHTML = `
       <div class="phase-icon" aria-hidden="true"><i data-lucide="${phase.icon}"></i></div>
       <div class="phase-content">
-        <button class="phase-header-btn" onclick="togglePhase(${phase.id})" aria-expanded="false" aria-controls="detail-${phase.id}">
+        <button class="phase-header-btn" aria-expanded="false" aria-controls="detail-${phase.id}">
           <div class="phase-header-text">
             <h3>${phase.title}</h3>
             <span class="phase-date"><i data-lucide="calendar"></i> ${phase.date}</span>
@@ -46,12 +46,14 @@ export async function renderTimeline() {
         <p class="phase-short">${phase.short}</p>
         <div class="phase-detail" id="detail-${phase.id}" style="display:none">
           <p>${phase.detail}</p>
-          <button class="ask-ai-btn" onclick="askAIAboutPhase('${phase.title}')">
+          <button class="ask-ai-btn">
             Ask AI about this <i data-lucide="bot"></i>
           </button>
         </div>
       </div>
     `;
+    card.querySelector('.phase-header-btn')?.addEventListener('click', () => togglePhase(phase.id));
+    card.querySelector('.ask-ai-btn')?.addEventListener('click', () => askAIAboutPhase(phase.title));
     container.appendChild(card);
   });
   if (window.lucide) lucide.createIcons();
